@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PWA notification click test</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+  </head>
+  <body>
+    <h1>PWA notification click test</h1>
+    <ol>
+      <li>
+        In Firefox for Android, open this page in a tab, then use the menu &gt;
+        Add to Home screen to install it as an app.
+      </li>
+      <li>Open the app from the Home screen.</li>
+      <li>Tap "Request permission" and allow notifications.</li>
+      <li>
+        Tap "Show notification", then switch to another app or tab (for example
+        Firefox with another tab, or the launcher).
+      </li>
+      <li>Pull down the notification shade and tap the notification.</li>
+    </ol>
+    <p>
+      Expected: the PWA is brought to the foreground. Bug: Firefox opens on the
+      last viewed tab instead of the PWA.
+    </p>
+    <p>
+      The service worker has no <code>notificationclick</code> handler and no
+      <code>push</code> handler, so the default click behavior is tested. The
+      notification is shown by the open page via
+      <code>registration.showNotification()</code>, not via Web Push.
+    </p>
+    <p>
+      <button id="request">Request permission</button>
+      <button id="show">Show notification</button>
+    </p>
+    <ul>
+      <li>Permission: <span id="permission"></span></li>
+      <li>Service worker active: <span id="sw"></span></li>
+      <li>display-mode standalone: <span id="standalone"></span></li>
+      <li>Last action: <span id="result">none</span></li>
+    </ul>
+    <script>
+      const permission = document.getElementById("permission");
+      const sw = document.getElementById("sw");
+      const result = document.getElementById("result");
+      let registration;
+
+      function update() {
+        permission.textContent =
+          "Notification" in window ? Notification.permission : "unsupported";
+        sw.textContent = String(!!(registration && registration.active));
+      }
+
+      document.getElementById("standalone").textContent = String(
+        matchMedia("(display-mode: standalone)").matches
+      );
+
+      document.getElementById("request").onclick = async () => {
+        try {
+          result.textContent =
+            "requestPermission() resolved: " +
+            (await Notification.requestPermission());
+        } catch (e) {
+          result.textContent = "requestPermission() failed: " + e.name;
+        }
+        update();
+      };
+
+      document.getElementById("show").onclick = async () => {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification("PWA notification", {
+            body: "Tap me: the PWA should open, not the last viewed tab.",
+          });
+          result.textContent = "showNotification() resolved";
+        } catch (e) {
+          result.textContent = "showNotification() failed: " + e.name;
+        }
+        update();
+      };
+
+      update();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("sw.js", { scope: "./" })
+          .then(() => navigator.serviceWorker.ready)
+          .then((reg) => {
+            registration = reg;
+            update();
+          })
+          .catch((e) => {
+            result.textContent = "SW registration failed: " + e.name;
+          });
+      } else {
+        sw.textContent = "unsupported";
+      }
+    </script>
+  </body>
+</html>
