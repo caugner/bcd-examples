@@ -34,6 +34,8 @@
 <script>
   // ?mode=iframe (default): cross-site subframe request. ?mode=navigate: cross-site top-level navigation.
   if (/[?&]mode=navigate/.test(location.search)) {
+    // Keep this document loading, so the runner waits for the navigation instead of screenshotting this page.
+    new Image().src = "https://httpbin.org/delay/10";
     document.getElementById("link").click();
   } else {
     var frame = document.createElement("iframe");
