@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Document-level policy too, since Safari only supports the referrerpolicy attribute from 14. -->
+<meta name="referrer" content="unsafe-url" />
+<title>referrerpolicy="unsafe-url" on cross-site requests</title>
+<style>
+  body {
+    font: 16px sans-serif;
+    margin: 8px;
+  }
+  iframe {
+    width: 100%;
+    height: 80vh;
+    border: 1px solid;
+  }
+</style>
+
+<h2><code>referrerpolicy="unsafe-url"</code> on cross-site requests</h2>
+<p>
+  The frame below (or the page after navigation) echoes the request headers from
+  https://httpbin.org.
+</p>
+<p>
+  <b>Honored:</b> <code>Referer</code> is the full URL of this page, including
+  the query string <code>?mode=…</code>.<br />
+  <b>Ignored:</b> <code>Referer</code> is only the origin,
+  <code>https://bcd-examples.gh.caugner.de/</code>.
+</p>
+
+<a id="link" referrerpolicy="unsafe-url" href="https://httpbin.org/headers"
+  >Navigate top-level to httpbin.org/headers</a
+>
+
+<script>
+  // ?mode=iframe (default): cross-site subframe request. ?mode=navigate: cross-site top-level navigation.
+  if (/[?&]mode=navigate/.test(location.search)) {
+    document.getElementById("link").click();
+  } else {
+    var frame = document.createElement("iframe");
+    frame.setAttribute("referrerpolicy", "unsafe-url");
+    frame.src = "https://httpbin.org/headers";
+    document.body.appendChild(frame);
+  }
+</script>
