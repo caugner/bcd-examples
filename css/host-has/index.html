@@ -1,0 +1,62 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>:host(:has())</title>
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+      .case {
+        margin: 0.5em 0;
+      }
+      .case > span {
+        display: inline-block;
+        width: 22em;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>:host(:has())</h2>
+    <p>
+      Each box below is a custom element host with a light DOM child
+      <code>&lt;section&gt;&lt;h1&gt;</code>. The shadow stylesheet uses the
+      selector named on the left. Green background means the selector matched
+      the host (pass), red means it did not (fail). The control uses
+      <code>:host</code> alone and must always be green.
+    </p>
+    <div id="cases"></div>
+    <script>
+      var cases = [
+        [':host (control)', ':host'],
+        [':host(:has(section h1))', ':host(:has(section h1))'],
+        [':host(:has(h1))', ':host(:has(h1))'],
+        [':host(:has(section))', ':host(:has(section))'],
+        [':host(:has(> section))', ':host(:has(> section))'],
+        [':host:has(section h1) (shadow-tree variant)', ':host:has(section h1)'],
+        [':host:has(slot) (shadow-tree variant)', ':host:has(slot)'],
+      ];
+      var container = document.getElementById('cases');
+      for (var i = 0; i < cases.length; i++) {
+        var row = document.createElement('div');
+        row.className = 'case';
+        var label = document.createElement('span');
+        label.textContent = cases[i][0];
+        row.appendChild(label);
+        var host = document.createElement('div');
+        host.style.display = 'inline-block';
+        host.style.padding = '0.5em';
+        host.style.background = '#ffb3b3';
+        host.innerHTML = '<section><h1 style="margin:0;font-size:1em">light DOM</h1></section>';
+        row.appendChild(host);
+        container.appendChild(row);
+        try {
+          var root = host.attachShadow({ mode: 'open' });
+          var style = document.createElement('style');
+          style.textContent = cases[i][1] + ' { background: #99e699 !important; }';
+          root.appendChild(style);
+          root.appendChild(document.createElement('slot'));
+        } catch (e) {}
+      }
+    </script>
+  </body>
+</html>

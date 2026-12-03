@@ -9,6 +9,7 @@
 - [`display-mode`](./display-mode/)
 - [`font-style`](./font-style/)
 - [`font-variant`](./font-variant/)
+- [`host-has`](./host-has/)
 - [`justify-position-keywords`](./justify-position-keywords/)
 - [`line-break`](./line-break/)
 - [`max-height`](./max-height/)
