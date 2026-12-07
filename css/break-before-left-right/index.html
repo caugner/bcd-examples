@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test: break-before/break-after: left and right</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .section { border: 2px solid #333; padding: 10px; margin: 0; }
+    .before-right { break-before: right; }
+    .before-left { break-before: left; }
+    .page-break { break-before: page; }
+    .after-right { break-after: right; }
+    .after-left { break-after: left; }
+    @media print { .screen-only { display: none; } }
+  </style>
+</head>
+<body>
+  <h2>break-before / break-after: left and right (print)</h2>
+  <p class="screen-only">
+    Print this page (or save as PDF) with LTR, default page size. Page 1 is a right page.
+    If left/right are honored, a blank page is inserted when needed, and the sections start on these pages:
+    S1 on 1, S2 on 3, S3 on 4, S4 on 5, S5 on 7, S6 on 8, S7 on 10 (10 pages in total).
+    If they are treated as <code>page</code>, the sections start on 1 to 7 (7 pages in total).
+  </p>
+
+  <div class="section" id="s1">S1: first section (page 1)</div>
+  <div class="section before-right" id="s2">S2: break-before: right (expect page 3)</div>
+  <div class="section before-left" id="s3">S3: break-before: left (expect page 4)</div>
+  <div class="section page-break after-right" id="s4">S4: break-before: page, break-after: right (expect page 5)</div>
+  <div class="section" id="s5">S5: follows break-after: right (expect page 7)</div>
+  <div class="section page-break after-left" id="s6">S6: break-before: page, break-after: left (expect page 8)</div>
+  <div class="section" id="s7">S7: follows break-after: left (expect page 10)</div>
+</body>
+</html>

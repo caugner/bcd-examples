@@ -4,6 +4,7 @@
 - [`alignment-baseline`](./alignment-baseline/)
 - [`background-position`](./background-position/)
 - [`border-image-width`](./border-image-width/)
+- [`break-before-left-right`](./break-before-left-right/)
 - [`cursor`](./cursor/)
 - [`display-list-item`](./display-list-item/)
 - [`display-mode`](./display-mode/)
