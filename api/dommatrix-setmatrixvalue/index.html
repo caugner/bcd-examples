@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMMatrix.setMatrixValue("")</title>
+  </head>
+  <body>
+    <h2>DOMMatrix.setMatrixValue("")</h2>
+    <p>
+      Runs <code>new DOMMatrix().scale(2, 2).setMatrixValue("")</code>. Per
+      the spec, an empty string parses to the identity matrix, so the result
+      should be <strong>PASS</strong>: no exception, <code>a=1</code>,
+      <code>d=1</code>, and <code>isIdentity</code> true. It is
+      <strong>FAIL</strong> if the matrix stays unchanged (<code>a=2</code>,
+      <code>d=2</code>) or an exception is thrown.
+    </p>
+    <pre id="result">running...</pre>
+    <script>
+      var out;
+      try {
+        var m = new DOMMatrix().scale(2, 2);
+        var error = "none";
+        try {
+          m.setMatrixValue("");
+        } catch (e) {
+          error = e.name + ": " + e.message;
+        }
+        var pass = error === "none" && m.isIdentity === true && m.a === 1 && m.d === 1;
+        out =
+          (pass ? "PASS" : "FAIL") +
+          "\nexception: " + error +
+          "\na=" + m.a + " d=" + m.d +
+          "\nisIdentity=" + m.isIdentity;
+      } catch (e) {
+        out = "FAIL\nsetup: " + e.name + ": " + e.message;
+      }
+      document.getElementById("result").textContent = out;
+    </script>
+  </body>
+</html>
