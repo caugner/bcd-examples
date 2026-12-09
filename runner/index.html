@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runner</title>
+    <style>
+      textarea {
+        width: 100%;
+        height: 12em;
+        box-sizing: border-box;
+        font-family: monospace;
+      }
+      iframe {
+        width: 100%;
+        height: 20em;
+        border: 1px solid #888;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Runner</h2>
+    <p>
+      Runs the HTML below in a fresh document. The code is also read from the
+      URL hash (<code>#</code> followed by URL-safe base64 of the UTF-8 HTML),
+      so a testcase can be loaded by URL without typing.
+    </p>
+    <textarea id="code" spellcheck="false"></textarea>
+    <p>
+      <button id="run" type="button">Run</button>
+      <input id="link" type="text" readonly size="40" aria-label="Link" />
+    </p>
+    <iframe id="frame" title="Output"></iframe>
+    <script>
+      var SAMPLE =
+        '<!doctype html>\n<pre id="out"></pre>\n<script>\n' +
+        'document.getElementById("out").textContent = "ok";\n' +
+        '<\/script>\n';
+
+      function encode(s) {
+        return btoa(unescape(encodeURIComponent(s)))
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/, "");
+      }
+
+      function decode(s) {
+        s = s.replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) {
+          s += "=";
+        }
+        return decodeURIComponent(escape(atob(s)));
+      }
+
+      function run() {
+        var code = document.getElementById("code").value;
+        var hash = "#" + encode(code);
+        if (window.history && history.replaceState) {
+          history.replaceState(null, "", hash);
+        } else {
+          location.hash = hash;
+        }
+        document.getElementById("link").value = location.href;
+
+        // Replace the iframe so every run starts from a fresh document.
+        var old = document.getElementById("frame");
+        var frame = document.createElement("iframe");
+        frame.id = "frame";
+        frame.title = "Output";
+        old.parentNode.replaceChild(frame, old);
+        var doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(code);
+        doc.close();
+      }
+
+      document.getElementById("run").onclick = run;
+
+      var initial = location.hash.slice(1);
+      var code = SAMPLE;
+      if (initial) {
+        try {
+          code = decode(initial);
+        } catch (e) {
+          code = "<!-- invalid hash: " + e.name + " -->\n" + SAMPLE;
+        }
+      }
+      document.getElementById("code").value = code;
+      if (initial) {
+        run();
+      }
+    </script>
+  </body>
+</html>

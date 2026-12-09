@@ -8,8 +8,19 @@ Examples to determine browser support in BrowserStack Live etc.
 - [CSS](./css/)
 - [HTML](./html/)
 - [Media](./media/)
+- [Runner](./runner/)
 - [Manifests](./manifests/)
 - [SVG](./svg/)
+
+## Runner
+
+[`runner/`](./runner/) runs HTML typed into a textarea, or passed as URL-safe base64 of the UTF-8 HTML in the URL hash, so one-off testcases need no commit or deploy:
+
+```sh
+printf '%s' "$HTML" | base64 | tr '+/' '-_' | tr -d '=\n'
+```
+
+Open `https://bcd-examples.gh.caugner.de/runner/#<output>`. The code runs in a fresh iframe document and must print its own result.
 
 ## Development
 
