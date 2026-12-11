@@ -1,0 +1,71 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+
+      .sample {
+        font-size: 48px;
+        line-height: 2;
+        margin: 8px;
+        padding: 4px;
+        outline: 1px solid #ccc;
+      }
+
+      .vertical-rl {
+        writing-mode: vertical-rl;
+        height: 220px;
+      }
+
+      .vertical-lr {
+        writing-mode: vertical-lr;
+        height: 220px;
+      }
+
+      .row {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .trim {
+        text-box: trim-both cap alphabetic;
+        background: #fc0;
+      }
+
+      .none {
+        background: #fc0;
+      }
+    </style>
+  </head>
+  <body>
+    <h2><code>text-box</code> on inline elements</h2>
+    <p>
+      Each pair shows an inline <code>span</code> with a yellow background. The
+      "trim" span has <code>text-box: trim-both cap alphabetic</code>; the
+      "control" span has no trimming.
+    </p>
+    <p>
+      Test 1 (horizontal-tb): the trim span's yellow box should be shorter than
+      the control span's, hugging the cap height and baseline of "Hxg".
+    </p>
+    <div class="sample">
+      trim <span class="trim">Hxg</span> | control <span class="none">Hxg</span>
+    </div>
+    <p>
+      Test 2 (vertical-rl) and Test 3 (vertical-lr): the trim span's yellow box
+      should be thinner (in the horizontal direction) than the control span's,
+      hugging the cap height and baseline of "Hxg".
+    </p>
+    <div class="row">
+      <div class="sample vertical-rl">
+        rl <span class="trim">Hxg</span> <span class="none">Hxg</span>
+      </div>
+      <div class="sample vertical-lr">
+        lr <span class="trim">Hxg</span> <span class="none">Hxg</span>
+      </div>
+    </div>
+  </body>
+</html>

@@ -16,6 +16,7 @@
 - [`max-height`](./max-height/)
 - [`scope`](./scope/)
 - [`starting-style`](./starting-style/)
+- [`text-box`](./text-box/)
 - [`text-decoration-line`](./text-decoration-line/)
 - [`transform`](./transform/)
 
