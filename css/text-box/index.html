@@ -67,5 +67,66 @@
         lr <span class="trim">Hxg</span> <span class="none">Hxg</span>
       </div>
     </div>
+    <h3>Numeric check</h3>
+    <p>
+      Block-axis extent of each span's <code>getBoundingClientRect()</code>
+      (height in horizontal-tb, width in vertical modes) in px, with the cap
+      height measured from canvas metrics of "H". The trimmed extent should
+      equal the cap height (alphabetic baseline gap 0). A trimmed extent that
+      differs between horizontal-tb and the vertical modes, or from the cap
+      height, indicates the baseline offset bug (WebKit bug 329082).
+    </p>
+    <div id="measure"></div>
+    <pre id="result">pending</pre>
+    <script>
+      (function () {
+        var modes = ["horizontal-tb", "vertical-rl", "vertical-lr"];
+        var holder = document.getElementById("measure");
+        var rows = [];
+        var i;
+        function round(v) {
+          return Math.round(v * 100) / 100;
+        }
+        for (i = 0; i < modes.length; i++) {
+          var d = document.createElement("div");
+          d.className = "sample";
+          d.style.writingMode = modes[i];
+          d.style.height = "220px";
+          d.style.display = "inline-block";
+          d.innerHTML =
+            'x <span class="trim">Hxg</span> <span class="none">Hxg</span>';
+          holder.appendChild(d);
+          rows.push(d);
+        }
+        var ctx = document.createElement("canvas").getContext("2d");
+        var cs = getComputedStyle(rows[0]);
+        ctx.font = cs.fontSize + " " + cs.fontFamily;
+        ctx.textBaseline = "alphabetic";
+        var cap = round(ctx.measureText("H").actualBoundingBoxAscent);
+        var out = { cap: cap };
+        var lines = ["cap=" + cap];
+        for (i = 0; i < modes.length; i++) {
+          var vertical = modes[i] !== "horizontal-tb";
+          var t = rows[i].querySelector(".trim").getBoundingClientRect();
+          var n = rows[i].querySelector(".none").getBoundingClientRect();
+          var te = round(vertical ? t.width : t.height);
+          var ne = round(vertical ? n.width : n.height);
+          out[modes[i]] = { trim: te, none: ne, diffFromCap: round(te - cap) };
+          lines.push(
+            modes[i] +
+              " trim=" +
+              te +
+              " none=" +
+              ne +
+              " trim-cap=" +
+              round(te - cap)
+          );
+        }
+        var json = JSON.stringify(out);
+        document.getElementById("result").textContent =
+          lines.join("\n") + "\n" + json;
+        document.title = json;
+      })();
+    </script>
   </body>
 </html>
