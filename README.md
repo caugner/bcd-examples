@@ -7,6 +7,7 @@ Examples to determine browser support in BrowserStack Live etc.
 - [API](./api/)
 - [CSS](./css/)
 - [HTML](./html/)
+- [JavaScript](./javascript/)
 - [Media](./media/)
 - [Runner](./runner/)
 - [Manifests](./manifests/)
