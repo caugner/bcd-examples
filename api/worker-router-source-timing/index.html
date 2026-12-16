@@ -1,0 +1,113 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      pre {
+        border: 1px solid black;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2><code>PerformanceResourceTiming</code> worker source attributes</h2>
+    <p>
+      A service worker adds a static router rule (source
+      <code>network</code>) for <code>routed.txt</code> and handles
+      <code>handled.txt</code> in a <code>fetch</code> event. Each line below is
+      the value of the attribute on the resource timing entry, or
+      <code>NOT EXPOSED</code> if the attribute is missing.
+    </p>
+    <p>
+      Result: <strong id="result">PENDING</strong> (<code>SourceType</code> =
+      <code>workerMatchedSourceType</code> and
+      <code>workerFinalSourceType</code>; <code>RouterSource</code> =
+      <code>workerMatchedRouterSource</code> and
+      <code>workerFinalRouterSource</code>)
+    </p>
+    <pre id="log"></pre>
+    <script>
+      var logEl = document.getElementById("log");
+      var resultEl = document.getElementById("result");
+      var names = [
+        "workerMatchedSourceType",
+        "workerFinalSourceType",
+        "workerMatchedRouterSource",
+        "workerFinalRouterSource",
+      ];
+
+      function log(msg) {
+        logEl.appendChild(document.createTextNode(msg + "\n"));
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      async function report(file) {
+        var url = new URL(file + "?" + Date.now(), location.href).href;
+        await fetch(url);
+        var entry;
+        for (var i = 0; i < 20 && !entry; i++) {
+          entry = performance.getEntriesByName(url)[0];
+          if (!entry) await sleep(100);
+        }
+        if (!entry) {
+          log(file + ": no resource timing entry");
+          return null;
+        }
+        var exposed = {};
+        names.forEach(function (name) {
+          exposed[name] = name in entry;
+          log(
+            file +
+              " " +
+              name +
+              ": " +
+              (name in entry ? JSON.stringify(entry[name]) : "NOT EXPOSED")
+          );
+        });
+        return exposed;
+      }
+
+      async function run() {
+        if (!("serviceWorker" in navigator)) {
+          resultEl.textContent = "NO-RESULT (no service worker support)";
+          return;
+        }
+        await navigator.serviceWorker.register("sw.js");
+        await navigator.serviceWorker.ready;
+        for (var i = 0; i < 50 && !navigator.serviceWorker.controller; i++) {
+          await sleep(100);
+        }
+        log("controlled: " + !!navigator.serviceWorker.controller);
+        log(
+          "addRoutes: " +
+            ("InstallEvent" in self && "addRoutes" in InstallEvent.prototype)
+        );
+        var routed = await report("routed.txt");
+        var handled = await report("handled.txt");
+        var any = [routed, handled].filter(Boolean)[0];
+        if (!any) {
+          resultEl.textContent = "NO-RESULT";
+          return;
+        }
+        var sourceType =
+          any.workerMatchedSourceType && any.workerFinalSourceType;
+        var routerSource =
+          any.workerMatchedRouterSource && any.workerFinalRouterSource;
+        resultEl.textContent =
+          "SourceType: " +
+          (sourceType ? "exposed" : "not exposed") +
+          ", RouterSource: " +
+          (routerSource ? "exposed" : "not exposed");
+      }
+
+      run().catch(function (e) {
+        resultEl.textContent = "NO-RESULT";
+        log("error: " + e);
+      });
+    </script>
+  </body>
+</html>
